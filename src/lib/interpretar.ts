@@ -42,6 +42,7 @@ export type ResultadoInterpretacao =
   | {
       kind: 'faltando';
       campo: 'valor' | 'descricao' | 'meta';
+      tipo?: TipoTransacao;
       valorCentavos?: number;
       descricao?: string;
       categoria?: string;
@@ -327,6 +328,7 @@ export function interpretarFrase(
     return {
       kind: 'faltando',
       campo: 'valor',
+      tipo: tipoSugerido,
       descricao,
       categoria,
       categoriaOrigem: origem,
@@ -383,17 +385,6 @@ export function interpretarFrase(
     };
   }
 
-  // Tem valor, mas não diz com o que foi.
-  const descricao = limparDescricao(tokens, remover);
-  if (!descricao) {
-    return {
-      kind: 'faltando',
-      campo: 'descricao',
-      valorCentavos: valor.centavos,
-      data,
-    };
-  }
-
   const tipo: TipoTransacao =
     norms.some((n) => VERBOS_RECEITA.has(n)) ||
     (!norms.some((n) => VERBOS_DESPESA.has(n)) &&
@@ -401,6 +392,18 @@ export function interpretarFrase(
         'padrao')
       ? 'receita'
       : 'despesa';
+
+  // Tem valor, mas não diz com o que foi.
+  const descricao = limparDescricao(tokens, remover);
+  if (!descricao) {
+    return {
+      kind: 'faltando',
+      campo: 'descricao',
+      tipo,
+      valorCentavos: valor.centavos,
+      data,
+    };
+  }
 
   const { categoria, origem } = classificarCategoria(textoOriginal, tipo, aprendidas);
   return {
@@ -412,4 +415,10 @@ export function interpretarFrase(
     descricao,
     data,
   };
+}
+
+/** Primeiro valor em reais de um texto curto (ex.: a resposta "40" a "quanto foi?"). */
+export function extrairValorCentavos(texto: string): number | null {
+  const valores = encontrarValores(tokenizar(texto));
+  return valores[0]?.centavos ?? null;
 }

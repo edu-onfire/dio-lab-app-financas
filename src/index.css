@@ -56,13 +56,292 @@ body {
   background: #e8ece7;
 }
 
+.app-nav a[aria-current="page"] {
+  background: #1c2420;
+  color: #ffffff;
+}
+
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid #1463d8;
   outline-offset: 2px;
 }
 
 .app-main {
-  margin-top: 24px;
+  margin-top: 16px;
+}
+
+.app-footer {
+  margin-top: 32px;
+  font-size: 0.875rem;
+  color: #4a5550;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #9aa79f;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1c2420;
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao.primario {
+  background: #17613a;
+  border-color: #17613a;
+  color: #ffffff;
+}
+
+.botao.pequeno {
+  min-height: 44px;
+  padding: 6px 10px;
+}
+
+.botao.perigo {
+  background: #b3261e;
+  border-color: #b3261e;
+  color: #ffffff;
+}
+
+input,
+select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #9aa79f;
+  border-radius: 8px;
+  font: inherit;
+  background: #ffffff;
+  color: #1c2420;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.erro {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.vazio {
+  color: #4a5550;
+}
+
+/* Chat */
+
+.mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mensagem {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dde3de;
+}
+
+.mensagem p {
+  margin: 0;
+}
+
+.mensagem.usuario {
+  align-self: flex-end;
+  background: #e3f0e7;
+  border-color: #c4dccb;
+}
+
+.mensagem.app {
+  align-self: flex-start;
+}
+
+.cartao-confirmacao {
+  margin-top: 10px;
+  padding: 12px;
+  border: 2px solid #17613a;
+  border-radius: 10px;
+  background: #f2f8f3;
+}
+
+.cartao-titulo {
+  font-weight: 700;
+}
+
+.cartao-dica {
+  margin-top: 6px !important;
+  font-size: 0.9rem;
+  color: #4a5550;
+}
+
+.cartao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #9aa79f;
+  border-radius: 999px;
+  background: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-formulario {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-formulario input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Extrato */
+
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 640px) {
+  .filtros {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.totais-extrato {
+  font-weight: 600;
+}
+
+.grupo-data h2 {
+  font-size: 1.05rem;
+  margin: 20px 0 8px;
+}
+
+.dia-semana {
+  font-weight: 400;
+  color: #4a5550;
+}
+
+.lista-transacoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #dde3de;
+  border-radius: 10px;
+}
+
+.transacao-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 140px;
+}
+
+.transacao-descricao {
+  font-weight: 600;
+}
+
+.transacao-categoria {
+  font-size: 0.85rem;
+  color: #4a5550;
+}
+
+.transacao-valor {
+  font-weight: 700;
+}
+
+.transacao-valor.receita {
+  color: #17613a;
+}
+
+.transacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Formulários */
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.formulario-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Boas-vindas */
+
+.boas-vindas {
+  max-width: 560px;
+}
+
+.exemplos {
+  padding-left: 20px;
+}
+
+/* Ajuste para telas pequenas (projeto para 360px) */
+
+@media (max-width: 480px) {
+  .mensagem {
+    max-width: 96%;
+  }
 }

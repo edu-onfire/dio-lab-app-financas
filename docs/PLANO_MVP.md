@@ -83,6 +83,10 @@ entrou como dependência de desenvolvimento só para a configuração do
 ESLint. Dexie e vite-plugin-pwa serão adicionados nas etapas em que forem
 usados (3 e 6), para não manter dependência sem uso.
 
+*Nota da Etapa 3:* Dexie entrou como dependência de produção (banco
+IndexedDB `financas-chat`) e `fake-indexeddb` só como dependência de
+desenvolvimento, para testar o repositório no Vitest sem navegador.
+
 ## 3. Telas
 
 A navegação usa endereço com `#` (por exemplo `#/extrato`), para que

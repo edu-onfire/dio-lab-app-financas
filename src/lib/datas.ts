@@ -24,6 +24,11 @@ function formatar(ano: number, mes: number, dia: number): string {
   return `${a}-${m}-${d}`;
 }
 
+/** Hoje no fuso local como AAAA-MM-DD (sem toISOString, que pode trocar o dia). */
+export function hojeLocalISO(agora: Date = new Date()): string {
+  return formatar(agora.getFullYear(), agora.getMonth() + 1, agora.getDate());
+}
+
 export function somarDias(dataISO: string, dias: number): string {
   const [ano, mes, dia] = dataISO.split('-').map(Number) as [number, number, number];
   let a = ano;
