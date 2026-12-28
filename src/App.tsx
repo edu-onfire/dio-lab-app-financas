@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { Ajustes } from './componentes/Ajustes';
 import { BoasVindas } from './componentes/BoasVindas';
 import { Chat } from './componentes/Chat';
 import { Extrato } from './componentes/Extrato';
 import { Metas } from './componentes/Metas';
+import { Relatorios } from './componentes/Relatorios';
 import { useSobra } from './hooks/useSobra';
 import { hojeLocalISO } from './lib/datas';
 import { escolherDicaDoDia, gerarDicas } from './lib/dicas';
@@ -26,19 +28,9 @@ function rotaDoHash(): Rota {
   return conhecida ? conhecida.rota : '/';
 }
 
-function TelaEmBreve({ titulo }: { titulo: string }) {
-  return (
-    <section aria-label={titulo}>
-      <h1>{titulo}</h1>
-      <p>Esta tela chega na próxima atualização do sobra.</p>
-    </section>
-  );
-}
-
 /**
  * Shell do app: navegação por hash (recarregar não causa 404 no GitHub
- * Pages) e troca de telas. Chat e Extrato chegam nesta etapa; Metas,
- * Relatórios e Ajustes são preenchidos nas etapas seguintes.
+ * Pages) e troca entre as cinco telas.
  */
 export function App() {
   const { ...sobra } = useSobra();
@@ -112,9 +104,19 @@ export function App() {
             onExcluir={sobra.excluirMeta}
           />
         ) : rota === '/relatorios' ? (
-          <TelaEmBreve titulo="Relatórios" />
+          <Relatorios transacoes={sobra.transacoes} referencia={referencia} />
         ) : rota === '/ajustes' ? (
-          <TelaEmBreve titulo="Ajustes" />
+          <Ajustes
+            transacoes={sobra.transacoes}
+            aprendidas={sobra.aprendidas}
+            ultimoBackupEm={sobra.ultimoBackupEm}
+            referencia={referencia}
+            onExportarJson={sobra.exportarBackupJson}
+            onExportarCsv={sobra.exportarBackupCsv}
+            onImportar={sobra.importarBackupTexto}
+            onApagarAssociacao={sobra.apagarAssociacao}
+            onApagarTudo={sobra.apagarTudo}
+          />
         ) : (
           <Chat
             transacoes={sobra.transacoes}

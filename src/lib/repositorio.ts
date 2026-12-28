@@ -1,3 +1,4 @@
+import type { BackupSobra, ModoImportacao } from './backup';
 import type { SobraDB } from './banco';
 import { normalizarTexto } from './normalizar';
 import type {
@@ -206,6 +207,92 @@ export async function definirConfiguracao(
   valor: string,
 ): Promise<void> {
   await banco.configuracoes.put({ chave, valor });
+}
+
+export interface ResultadoImportacao {
+  transacoes: number;
+  metas: number;
+  aprendidas: number;
+}
+
+/**
+ * Importa um backup já validado.
+ * - substituir: apaga transações, metas e aprendidas atuais e fica só com o backup.
+ * - juntar: mantém o que já existe; IDs repetidos ganham IDs novos
+ *   (e os aportes são religados às metas correspondentes do backup).
+ * Configurações (como a data do último backup) não são tocadas aqui.
+ */
+export async function importarBackup(
+  banco: SobraDB,
+  backup: BackupSobra,
+  modo: ModoImportacao,
+): Promise<ResultadoImportacao> {
+  await banco.transaction(
+    'rw',
+    [banco.transacoes, banco.metas, banco.aprendidas],
+    async () => {
+      if (modo === 'substituir') {
+        await banco.transacoes.clear();
+        await banco.metas.clear();
+        await banco.aprendidas.clear();
+      }
+
+      const mapaMetas = new Map<string, string>();
+      for (const meta of backup.metas) {
+        let idFinal = meta.id;
+        if (modo === 'juntar' && (await banco.metas.get(meta.id))) {
+          idFinal = novoId();
+        }
+        mapaMetas.set(meta.id, idFinal);
+        await banco.metas.add({ ...meta, id: idFinal });
+      }
+
+      for (const transacao of backup.transacoes) {
+        let idFinal = transacao.id;
+        if (modo === 'juntar' && (await banco.transacoes.get(transacao.id))) {
+          idFinal = novoId();
+        }
+        await banco.transacoes.add({
+          ...transacao,
+          id: idFinal,
+          metaId: transacao.metaId ? (mapaMetas.get(transacao.metaId) ?? transacao.metaId) : null,
+        });
+      }
+
+      for (const associacao of backup.aprendidas) {
+        await banco.aprendidas.put(associacao);
+      }
+    },
+  );
+
+  return {
+    transacoes: backup.transacoes.length,
+    metas: backup.metas.length,
+    aprendidas: backup.aprendidas.length,
+  };
+}
+
+export async function apagarAssociacao(banco: SobraDB, palavra: string): Promise<void> {
+  await banco.aprendidas.delete(palavra);
+}
+
+export async function listarAprendidas(banco: SobraDB): Promise<AssociacaoAprendida[]> {
+  const lista = await banco.aprendidas.toArray();
+  return lista.sort((a, b) => a.palavra.localeCompare(b.palavra, 'pt-BR'));
+}
+
+/** Apaga absolutamente tudo do banco do app (transações, metas, aprendidas e configurações). */
+export async function apagarTodosDados(banco: SobraDB): Promise<void> {
+  await banco.transaction(
+    'rw',
+    [banco.transacoes, banco.metas, banco.aprendidas, banco.configuracoes],
+    async () => {
+      await banco.transacoes.clear();
+      await banco.metas.clear();
+      await banco.aprendidas.clear();
+      await banco.configuracoes.clear();
+    },
+  );
 }
 
 export type { AssociacaoAprendida };
