@@ -20,6 +20,8 @@ interface Propriedades {
   onImportar: (texto: string, modo: ModoImportacao) => Promise<ResultadoImportacao>;
   onApagarAssociacao: (palavra: string) => Promise<void>;
   onApagarTudo: () => Promise<void>;
+  podeInstalar?: boolean;
+  onInstalar?: () => void;
 }
 
 function baixarTexto(nome: string, texto: string, tipoMime: string) {
@@ -50,6 +52,8 @@ export function Ajustes({
   onImportar,
   onApagarAssociacao,
   onApagarTudo,
+  podeInstalar,
+  onInstalar,
 }: Propriedades) {
   const prefixo = useId();
   const [arquivoTexto, setArquivoTexto] = useState<string | null>(null);
@@ -303,6 +307,11 @@ export function Ajustes({
         use “Instalar app” quando o navegador oferecer. No iPhone, toque em
         Compartilhar → Adicionar à Tela de Início.
       </p>
+      {podeInstalar && onInstalar && (
+        <button type="button" className="botao primario" onClick={onInstalar}>
+          Instalar o sobra agora
+        </button>
+      )}
 
       <h2>Privacidade</h2>
       <p>

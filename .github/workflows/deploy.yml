@@ -43,6 +43,14 @@ jobs:
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
 
+      - name: Instalar o navegador dos testes de uso
+        run: npx playwright install --with-deps chromium
+
+      - name: Rodar os testes no navegador sobre a versão compilada
+        run: npm run test:e2e
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+
       - name: Preparar o GitHub Pages
         uses: actions/configure-pages@v5
 

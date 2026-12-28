@@ -4,6 +4,11 @@ import { defineConfig, devices } from '@playwright/test';
 // do GitHub Pages: /sobra/.
 const basePath = process.env.VITE_BASE_PATH ?? '/sobra/';
 
+// Permite usar um Chromium já presente no ambiente (ex.: teste local sem
+// baixar o navegador do Playwright). No CI, a variável fica vazia e o
+// Playwright usa o Chromium instalado pelo workflow.
+const chromiumLocal = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -12,6 +17,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:4173${basePath}`,
     trace: 'retain-on-failure',
+    ...(chromiumLocal
+      ? { launchOptions: { executablePath: chromiumLocal, args: ['--no-sandbox'] } }
+      : {}),
   },
   projects: [
     {

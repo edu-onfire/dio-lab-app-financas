@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { registerSW } from 'virtual:pwa-register';
 
 import { Ajustes } from './componentes/Ajustes';
 import { BoasVindas } from './componentes/BoasVindas';
@@ -22,6 +23,11 @@ const NAVIGATION = [
 
 type Rota = (typeof NAVIGATION)[number]['rota'];
 
+interface EventoInstalacao extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 function rotaDoHash(): Rota {
   const hash = window.location.hash.replace(/^#/, '');
   const conhecida = NAVIGATION.find((item) => item.rota === hash);
@@ -36,7 +42,41 @@ export function App() {
   const { ...sobra } = useSobra();
   const [rota, setRota] = useState<Rota>(() => rotaDoHash());
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [precisaAtualizar, setPrecisaAtualizar] = useState(false);
+  const [eventoInstalacao, setEventoInstalacao] = useState<EventoInstalacao | null>(null);
+  const atualizarServiceWorker = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
   const referencia = useMemo(() => hojeLocalISO(), []);
+
+  // Service worker: avisa quando há versão nova, sem recarregar sozinho.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const atualizar = registerSW({
+      onNeedRefresh: () => setPrecisaAtualizar(true),
+    });
+    atualizarServiceWorker.current = atualizar;
+  }, []);
+
+  // Pede armazenamento persistente; recusa/falta de suporte não travam o app.
+  useEffect(() => {
+    void navigator.storage?.persist?.().catch(() => undefined);
+  }, []);
+
+  // Guarda o convite de instalação quando o navegador o oferece (Android/PC).
+  useEffect(() => {
+    const aoReceberConvite = (evento: Event) => {
+      evento.preventDefault();
+      setEventoInstalacao(evento as EventoInstalacao);
+    };
+    window.addEventListener('beforeinstallprompt', aoReceberConvite);
+    return () => window.removeEventListener('beforeinstallprompt', aoReceberConvite);
+  }, []);
+
+  const instalarApp = useCallback(async () => {
+    if (!eventoInstalacao) return;
+    await eventoInstalacao.prompt();
+    const escolha = await eventoInstalacao.userChoice;
+    if (escolha.outcome === 'accepted') setEventoInstalacao(null);
+  }, [eventoInstalacao]);
 
   const dicaDoDia = useMemo(() => {
     if (!sobra.carregado) return null;
@@ -58,6 +98,25 @@ export function App() {
 
   return (
     <div className="app">
+      <button
+        type="button"
+        className="link-pular"
+        onClick={() => document.getElementById('conteudo')?.focus()}
+      >
+        Ir para o conteúdo
+      </button>
+      {precisaAtualizar && (
+        <div className="aviso-atualizacao" role="status">
+          <span>Há uma nova versão do sobra.</span>
+          <button
+            type="button"
+            className="botao primario pequeno"
+            onClick={() => void atualizarServiceWorker.current?.(true)}
+          >
+            Atualizar agora
+          </button>
+        </div>
+      )}
       <header className="app-header">
         <p className="app-name">{APP_NAME}</p>
         <nav aria-label="Principal">
@@ -76,7 +135,7 @@ export function App() {
         </nav>
       </header>
 
-      <main className="app-main">
+      <main className="app-main" id="conteudo" tabIndex={-1}>
         {!sobra.carregado ? (
           <p>Carregando seus dados…</p>
         ) : sobra.erro ? (
@@ -84,7 +143,11 @@ export function App() {
             {sobra.erro}
           </p>
         ) : sobra.boasVindasVista === false ? (
-          <BoasVindas onComecar={() => void sobra.marcarBoasVindasVista()} />
+          <BoasVindas
+            onComecar={() => void sobra.marcarBoasVindasVista()}
+            podeInstalar={eventoInstalacao !== null}
+            onInstalar={() => void instalarApp()}
+          />
         ) : rota === '/extrato' ? (
           <Extrato
             transacoes={sobra.transacoes}
@@ -116,6 +179,8 @@ export function App() {
             onImportar={sobra.importarBackupTexto}
             onApagarAssociacao={sobra.apagarAssociacao}
             onApagarTudo={sobra.apagarTudo}
+            podeInstalar={eventoInstalacao !== null}
+            onInstalar={() => void instalarApp()}
           />
         ) : (
           <Chat

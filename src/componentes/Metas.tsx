@@ -5,7 +5,6 @@ import {
   percentualParaBarra,
   progressoJuntar,
   progressoLimite,
-  situacaoMetaTexto,
   textoPrazo,
 } from '../lib/metas';
 import type { MudancasMeta } from '../lib/repositorio';
@@ -123,8 +122,6 @@ function CartaoMeta({
           O limite de 100% foi atingido neste mês.
         </p>
       )}
-
-      <p className="meta-situacao">{situacaoMetaTexto(meta, transacoes, referencia)}</p>
 
       <div className="transacao-acoes">
         <button type="button" className="botao pequeno" onClick={() => setEditando(true)}>

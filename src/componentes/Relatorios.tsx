@@ -219,6 +219,7 @@ export function Relatorios({ transacoes, referencia }: Propriedades) {
           <p className="legenda-grafico">
             Verde: receitas · Marrom: despesas (valores na tabela)
           </p>
+          <div className="tabela-resumo-wrapper">
           <table className="tabela-resumo">
             <thead>
               <tr>
@@ -239,6 +240,7 @@ export function Relatorios({ transacoes, referencia }: Propriedades) {
               ))}
             </tbody>
           </table>
+          </div>
 
           <h2>Resumo em texto</h2>
           <p>{textoResumo}</p>

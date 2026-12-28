@@ -510,6 +510,11 @@ select {
   font-size: 0.9rem;
 }
 
+.tabela-resumo-wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .tabela-resumo {
   border-collapse: collapse;
   width: 100%;
@@ -597,10 +602,64 @@ input[type="file"] {
   padding: 10px;
 }
 
+/* PWA: atalho de teclado e aviso de atualização */
+
+.link-pular {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  background: #17613a;
+  color: #ffffff;
+  font: inherit;
+}
+
+.link-pular:focus-visible {
+  left: 0;
+}
+
+.aviso-atualizacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 2px solid #17613a;
+  border-radius: 10px;
+  background: #e3f0e7;
+}
+
+main:focus-visible {
+  outline: 3px solid #1463d8;
+  outline-offset: 2px;
+}
+
 /* Ajuste para telas pequenas (projeto para 360px) */
 
 @media (max-width: 480px) {
   .mensagem {
     max-width: 96%;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .app-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .app-nav a {
+    justify-content: center;
+    white-space: nowrap;
+    padding-inline: 6px;
   }
 }

@@ -1,8 +1,10 @@
 interface Propriedades {
   onComecar: () => void;
+  podeInstalar?: boolean;
+  onInstalar?: () => void;
 }
 
-export function BoasVindas({ onComecar }: Propriedades) {
+export function BoasVindas({ onComecar, podeInstalar, onInstalar }: Propriedades) {
   return (
     <section className="boas-vindas" aria-label="Boas-vindas">
       <h1>Oi! Bem-vindo ao sobra</h1>
@@ -27,9 +29,16 @@ export function BoasVindas({ onComecar }: Propriedades) {
         Android, use “Instalar app” quando o navegador oferecer; no iPhone,
         use Compartilhar → Adicionar à Tela de Início.
       </p>
-      <button type="button" className="botao primario" onClick={onComecar}>
-        Começar
-      </button>
+      <div className="formulario-acoes">
+        <button type="button" className="botao primario" onClick={onComecar}>
+          Começar
+        </button>
+        {podeInstalar && onInstalar && (
+          <button type="button" className="botao" onClick={onInstalar}>
+            Instalar o sobra
+          </button>
+        )}
+      </div>
     </section>
   );
 }
