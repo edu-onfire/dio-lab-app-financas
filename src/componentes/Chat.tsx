@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
 import {
@@ -8,11 +8,14 @@ import {
   responderPergunta,
 } from '../lib/conversa';
 import type { Pendente } from '../lib/conversa';
+import type { Dica } from '../lib/dicas';
 import { formatarCentavos, formatarData } from '../lib/dinheiro';
-import { interpretarFrase } from '../lib/interpretar';
+import { extrairValorCentavos, interpretarFrase } from '../lib/interpretar';
 import type { ResultadoInterpretacao } from '../lib/interpretar';
+import { situacaoMetaTexto } from '../lib/metas';
+import { normalizarTexto } from '../lib/normalizar';
 import { novoId } from '../lib/repositorio';
-import type { NovaTransacao, Transacao } from '../lib/tipos';
+import type { Meta, NovaTransacao, Transacao } from '../lib/tipos';
 import { CartaoConfirmacao } from './CartaoConfirmacao';
 
 export interface MensagemChat {
@@ -26,10 +29,13 @@ interface Propriedades {
   transacoes: readonly Transacao[];
   aprendidas: Readonly<Record<string, string>>;
   referencia: string;
-  buscarMetaPorNome: (nome: string) => { id: string; nome: string } | undefined;
+  buscarMetaPorNome: (nome: string) => Meta | undefined;
+  onCriarMeta: (dados: Omit<Meta, 'id' | 'criadaEm'>) => Promise<Meta>;
   onAdicionar: (dados: NovaTransacao) => Promise<Transacao>;
   onRemover: (id: string) => Promise<void>;
   onEditarTransacao: (id: string) => void;
+  dicaDoDia: Dica | null;
+  onDicaExibida: (dica: Dica, referencia: string) => Promise<void>;
 }
 
 const SUGESTOES = [
@@ -50,9 +56,12 @@ export function Chat({
   aprendidas,
   referencia,
   buscarMetaPorNome,
+  onCriarMeta,
   onAdicionar,
   onRemover,
   onEditarTransacao,
+  dicaDoDia,
+  onDicaExibida,
 }: Propriedades) {
   const [mensagens, setMensagens] = useState<MensagemChat[]>([TEXTO_INICIAL]);
   const [entrada, setEntrada] = useState('');
@@ -61,12 +70,22 @@ export function Chat({
   const [trechosRestantes, setTrechosRestantes] = useState<string[]>([]);
   const [filaAposTrecho, setFilaAposTrecho] = useState<string[]>([]);
 
-  function falar(texto: string, transacaoId?: string) {
+  const falar = useCallback((texto: string, transacaoId?: string) => {
     setMensagens((anteriores) => [
       ...anteriores,
       { id: novoId(), papel: 'app', texto, transacaoId },
     ]);
-  }
+  }, []);
+
+  const dicaExibidaRef = useRef(false);
+  useEffect(() => {
+    if (!dicaDoDia || dicaExibidaRef.current) return;
+    dicaExibidaRef.current = true;
+    falar(
+      `Dica do Agente Financeiro: ${dicaDoDia.texto} ${dicaDoDia.acao}`,
+    );
+    void onDicaExibida(dicaDoDia, referencia);
+  }, [dicaDoDia, referencia, onDicaExibida, falar]);
 
   function textoDoTrecho(trecho: string): { resumo: string; resultado: ResultadoInterpretacao } {
     const resultado = interpretarFrase(trecho, referencia, {
@@ -120,8 +139,14 @@ export function Chat({
       case 'aporte': {
         const meta = buscarMetaPorNome(resultado.metaNome);
         if (!meta) {
+          setPendente({
+            campo: 'criar-meta',
+            metaNome: resultado.descricao,
+            valorCentavos: resultado.valorCentavos,
+            data: resultado.data,
+          });
           falar(
-            `Você guardou ${formatarCentavos(resultado.valorCentavos)} para “${resultado.metaNome}”, mas essa meta ainda não existe. Nada foi registrado — a criação de metas entra na próxima atualização.`,
+            `Ainda não existe uma meta chamada “${resultado.descricao}”. Quer criar uma meta para juntar dinheiro para isso? Diga o valor total dela (por exemplo, 1000) ou responda “sem valor” para eu criar com o valor total igual a este aporte (${formatarCentavos(resultado.valorCentavos)}) — você pode editar depois em Metas.`,
           );
           return false;
         }
@@ -140,6 +165,19 @@ export function Chat({
         return false;
       }
       case 'pergunta': {
+        if (resultado.metrica === 'meta') {
+          if (!resultado.metaNome) {
+            falar('Qual meta você quer saber? Por exemplo: “como está a meta da viagem?”.');
+            return false;
+          }
+          const meta = buscarMetaPorNome(resultado.metaNome);
+          falar(
+            meta
+              ? situacaoMetaTexto(meta, transacoes, referencia)
+              : `Não encontrei uma meta chamada “${resultado.metaNome}”. Você pode criar uma na tela Metas.`,
+          );
+          return false;
+        }
         falar(
           responderPergunta(
             resultado.metrica,
@@ -224,6 +262,39 @@ export function Chat({
     }
 
     if (pendente) {
+      if (pendente.campo === 'criar-meta') {
+        const valorTotal = extrairValorCentavos(texto);
+        const semValor =
+          normalizarTexto(texto).includes('sem valor') || interpretarSimNao(texto) === true;
+        if (valorTotal === null && !semValor) {
+          falar('Diga o valor total da meta (por exemplo, 1000) ou responda “sem valor”.');
+          return;
+        }
+        const metaCriada = await onCriarMeta({
+          tipo: 'juntar',
+          nome: pendente.metaNome,
+          categoria: null,
+          valorAlvoCentavos: valorTotal ?? pendente.valorCentavos,
+          prazo: null,
+        });
+        setPendente(null);
+        const criada = await onAdicionar({
+          tipo: 'aporte',
+          valorCentavos: pendente.valorCentavos,
+          categoria: 'Aporte',
+          descricao: metaCriada.nome,
+          data: pendente.data,
+          metaId: metaCriada.id,
+        });
+        falar(
+          `Meta “${metaCriada.nome}” criada (${formatarCentavos(metaCriada.valorAlvoCentavos)} no total) e aporte de ${formatarCentavos(pendente.valorCentavos)} registrado.`,
+          criada.id,
+        );
+        const fila = [...filaAposTrecho];
+        setFilaAposTrecho([]);
+        if (fila.length > 0) perguntarProximoTrecho(fila);
+        return;
+      }
       const completado = completarPendente(pendente, texto, referencia, aprendidas);
       if (!completado) {
         falar(

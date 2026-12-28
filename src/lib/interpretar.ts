@@ -35,8 +35,9 @@ export type ResultadoInterpretacao =
     }
   | {
       kind: 'pergunta';
-      metrica: 'gasto' | 'receita' | 'saldo';
+      metrica: 'gasto' | 'receita' | 'saldo' | 'meta';
       categoria?: string;
+      metaNome?: string;
       periodo: PeriodoPergunta;
     }
   | {
@@ -270,6 +271,38 @@ export function interpretarFrase(
     norms.some((n) => VERBOS_DESPESA.has(n) || VERBOS_RECEITA.has(n)) || encontrarValores(tokens).length > 0;
   if (temNegacao && temVerboTransacao) {
     return { kind: 'negado' };
+  }
+
+  // Pergunta sobre a situação de uma meta: "como está a meta da viagem?".
+  const indiceMeta = norms.indexOf('meta');
+  if (indiceMeta >= 0 && norms[0] !== 'guardei' && norms[0] !== 'depositei') {
+    const depois = tokens
+      .slice(indiceMeta + 1)
+      .filter((t) => !PALAVRAS_DE_DATA.has(t.norm));
+    const partes: string[] = [];
+    let pulandoArtigos = true;
+    for (const token of depois) {
+      if (pulandoArtigos && ['da', 'do', 'de', 'a', 'o', 'as', 'os', 'minha', 'meu', 'para', 'pra'].includes(token.norm)) {
+        continue;
+      }
+      pulandoArtigos = false;
+      const limpo = token.original.replace(/^[.,;:!?]+|[.,;:!?]+$/g, '');
+      if (limpo) partes.push(limpo);
+    }
+    const metaNome = partes.join(' ').trim().toLowerCase();
+    const ehPerguntaMeta =
+      ['como', 'qual', 'quanto', 'quanta'].includes(norms[0] ?? '') ||
+      norms.includes('progresso') ||
+      norms.includes('falta') ||
+      norms.includes('faltando');
+    if (ehPerguntaMeta) {
+      return {
+        kind: 'pergunta',
+        metrica: 'meta',
+        metaNome: metaNome || undefined,
+        periodo: periodoDaPergunta(textoNorm),
+      };
+    }
   }
 
   // Pergunta sobre gasto/receita/saldo: responde, não registra.

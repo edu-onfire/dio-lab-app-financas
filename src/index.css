@@ -338,6 +338,90 @@ select {
   padding-left: 20px;
 }
 
+/* Metas */
+
+.metas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lista-metas {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cartao-meta {
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #dde3de;
+  border-radius: 12px;
+}
+
+.meta-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.meta-topo h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.meta-tipo {
+  font-size: 0.85rem;
+  color: #4a5550;
+}
+
+.barra-progresso {
+  height: 18px;
+  margin-top: 10px;
+  border: 1px solid #9aa79f;
+  border-radius: 999px;
+  background: #eef1ee;
+  overflow: hidden;
+}
+
+.barra-progresso-preenchimento {
+  height: 100%;
+  background: #17613a;
+  transition: width 0.2s ease;
+}
+
+.barra-progresso-preenchimento.nivel-atencao {
+  background: #b26a00;
+}
+
+.barra-progresso-preenchimento.nivel-estourado {
+  background: #b3261e;
+}
+
+.meta-numeros {
+  margin: 8px 0 0;
+}
+
+.meta-prazo,
+.meta-situacao {
+  color: #4a5550;
+}
+
+.meta-alerta {
+  font-weight: 700;
+  color: #8a4b00;
+}
+
+.cartao-meta .transacao-acoes {
+  margin-top: 12px;
+}
+
 /* Ajuste para telas pequenas (projeto para 360px) */
 
 @media (max-width: 480px) {

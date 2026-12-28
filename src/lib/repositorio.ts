@@ -153,6 +153,36 @@ export async function criarMeta(
   return meta;
 }
 
+export interface MudancasMeta {
+  tipo?: Meta['tipo'];
+  nome?: string;
+  categoria?: string | null;
+  valorAlvoCentavos?: number;
+  prazo?: string | null;
+}
+
+export async function atualizarMeta(
+  banco: SobraDB,
+  id: string,
+  mudancas: MudancasMeta,
+): Promise<Meta> {
+  const atual = await banco.metas.get(id);
+  if (!atual) throw new Error('Meta não encontrada.');
+  await banco.metas.update(id, mudancas);
+  const depois = await banco.metas.get(id);
+  if (!depois) throw new Error('Meta não encontrada.');
+  return depois;
+}
+
+/**
+ * Exclui a meta e desvincula seus aportes (os registros continuam no extrato,
+ * só deixam de contar para uma meta que não existe mais).
+ */
+export async function excluirMeta(banco: SobraDB, id: string): Promise<void> {
+  await banco.transacoes.where('metaId').equals(id).modify({ metaId: null });
+  await banco.metas.delete(id);
+}
+
 /** Busca meta pelo nome ignorando acentos, maiúsculas e espaços nas bordas. */
 export async function buscarMetaPorNome(
   banco: SobraDB,

@@ -3,8 +3,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoasVindas } from './componentes/BoasVindas';
 import { Chat } from './componentes/Chat';
 import { Extrato } from './componentes/Extrato';
+import { Metas } from './componentes/Metas';
 import { useSobra } from './hooks/useSobra';
 import { hojeLocalISO } from './lib/datas';
+import { escolherDicaDoDia, gerarDicas } from './lib/dicas';
 
 export const APP_NAME = 'sobra';
 
@@ -43,6 +45,12 @@ export function App() {
   const [rota, setRota] = useState<Rota>(() => rotaDoHash());
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const referencia = useMemo(() => hojeLocalISO(), []);
+
+  const dicaDoDia = useMemo(() => {
+    if (!sobra.carregado) return null;
+    const candidatas = gerarDicas(sobra.transacoes, sobra.metas, referencia);
+    return escolherDicaDoDia(candidatas, sobra.ultimaDica, referencia);
+  }, [sobra.carregado, sobra.transacoes, sobra.metas, sobra.ultimaDica, referencia]);
 
   useEffect(() => {
     const aoMudar = () => setRota(rotaDoHash());
@@ -95,7 +103,14 @@ export function App() {
             onFecharEdicao={() => setEditandoId(null)}
           />
         ) : rota === '/metas' ? (
-          <TelaEmBreve titulo="Metas" />
+          <Metas
+            metas={sobra.metas}
+            transacoes={sobra.transacoes}
+            referencia={referencia}
+            onCriar={sobra.criarMeta}
+            onEditar={sobra.editarMeta}
+            onExcluir={sobra.excluirMeta}
+          />
         ) : rota === '/relatorios' ? (
           <TelaEmBreve titulo="Relatórios" />
         ) : rota === '/ajustes' ? (
@@ -106,9 +121,12 @@ export function App() {
             aprendidas={sobra.aprendidas}
             referencia={referencia}
             buscarMetaPorNome={sobra.buscarMetaPorNome}
+            onCriarMeta={sobra.criarMeta}
             onAdicionar={sobra.adicionar}
             onRemover={sobra.remover}
             onEditarTransacao={irParaExtratoEditando}
+            dicaDoDia={dicaDoDia}
+            onDicaExibida={sobra.registrarDicaExibida}
           />
         )}
       </main>

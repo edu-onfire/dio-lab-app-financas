@@ -27,6 +27,13 @@ export type Pendente =
       campo: 'meta';
       valorCentavos: number;
       data: string;
+    }
+  | {
+      /** Aporte para uma meta que ainda não existe: criar a meta primeiro (o Chat conduz). */
+      campo: 'criar-meta';
+      metaNome: string;
+      valorCentavos: number;
+      data: string;
     };
 
 export function pendenteDe(resultado: ResultadoInterpretacao): Pendente | null {
