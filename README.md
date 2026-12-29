@@ -2,7 +2,7 @@
 
 Projeto desenvolvido para um Desafio de Projeto da DIO. É um app de organização financeira em que você registra gastos conversando, em linguagem natural.
 
-🔗 **Acesse o app:** https://edu-onfire.github.io/sobra-test/#/
+🔗 **Acesse o app:** https://edu-onfire.github.io/dio-lab-app-financas
 
 ## 🛠️ Ferramentas utilizadas
 
